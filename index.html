@@ -6,7 +6,8 @@
 <title>圣诞信封 · 一封给你的信</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
+  html,body{height:100%;overscroll-behavior:none;touch-action:manipulation}
+  body{position:fixed;inset:0}
   body{
     font-family:"Songti SC","STSong","SimSun",serif;
     background:#fdfaf4;
@@ -14,7 +15,8 @@
     overflow:hidden;color:#3a3230;
   }
   #snow{position:fixed;inset:0;pointer-events:none;z-index:3}
-  .scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+  .scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;
+    padding:calc(10px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
   .hidden{display:none!important}
   .noanim *{transition:none!important;animation:none!important}
 
@@ -30,7 +32,7 @@
   #envScene .cam{animation:camIn 1.8s ease-out both;display:flex;flex-direction:column;align-items:center}
   @keyframes camIn{from{transform:scale(.9) translateY(26px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
   .envelope{
-    position:relative;width:min(88vw,520px);aspect-ratio:1.58;
+    position:relative;width:min(88vw,520px,96dvh);aspect-ratio:1.58;
     filter:drop-shadow(0 30px 38px rgba(120,80,40,.28));
   }
   .env-shadow{position:absolute;left:6%;right:6%;bottom:-26px;height:34px;border-radius:50%;
@@ -106,11 +108,13 @@
   #envScene.sink .cam{transition:transform .9s ease,opacity .9s ease;transform:translateY(60px) scale(.94);opacity:0}
 
   /* ---------- 贺卡 / 对开页 ---------- */
-  #cardScene{perspective:1400px}
+  #cardScene{perspective:1400px;touch-action:none}
+  #bookWrap{touch-action:none}
+  .envelope{touch-action:manipulation}
   #bookWrap{animation:floaty 3.8s ease-in-out infinite;transform-style:preserve-3d}
   @keyframes floaty{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
   .book{
-    position:relative;width:min(94vw,680px);aspect-ratio:1.42;
+    position:relative;width:min(94vw,680px,88dvh);aspect-ratio:1.42;touch-action:none;
     transform:translateX(-25%);transform-style:preserve-3d;
     transition:transform 1.05s cubic-bezier(.55,.1,.3,1);
     cursor:pointer;
@@ -145,12 +149,11 @@
     animation:twinkle 2.6s ease-in-out infinite;
   }
   @keyframes twinkle{0%,100%{opacity:.28}50%{opacity:.62}}
-  .holo.breathe{
-    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.34) 50%,transparent 68%);
-    background-size:240% 240%;mix-blend-mode:screen;
-    animation:breatheSweep 4.2s ease-in-out infinite;
-  }
-  @keyframes breatheSweep{0%,100%{background-position:110% 50%}50%{background-position:-10% 50%}}
+  .holo.breathe{overflow:hidden;mix-blend-mode:screen}
+  .holo.breathe::before{content:"";position:absolute;top:-30%;bottom:-30%;left:-70%;width:60%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);
+    transform:skewX(-16deg);animation:breatheSweep 4.2s ease-in-out infinite;will-change:transform}
+  @keyframes breatheSweep{0%,100%{transform:skewX(-16deg) translateX(0)}50%{transform:skewX(-16deg) translateX(320%)}}
   .edge-light{box-shadow:inset 0 0 0 1px rgba(255,240,200,.55),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(180,140,90,.25)}
   .page{
     position:absolute;top:0;width:50%;height:100%;overflow:hidden;
@@ -183,7 +186,7 @@
     animation:twk 2.2s ease-in-out infinite}
   @keyframes twk{0%,100%{opacity:.15;transform:scale(.6) rotate(0deg)}50%{opacity:1;transform:scale(1.25) rotate(35deg)}}
   .dear{font-family:Georgia,"Songti SC",serif;font-size:clamp(16px,4.2vw,23px);color:#5a3d2e;margin-bottom:6%}
-  .msg{font-size:clamp(13px,3.3vw,16.5px);line-height:1.95;color:#4a4038;word-break:break-word}
+  .msg{font-size:clamp(13px,3.7vw,16.5px);line-height:1.9;color:#4a4038;word-break:break-word}
   .msg .line{display:block}
   .sign{position:absolute;right:9%;bottom:7%;font-size:clamp(13px,3.3vw,16px);color:#5a3d2e}
   .reveal{opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .7s ease}
@@ -198,23 +201,40 @@
 
   /* ---------- 控件 ---------- */
   .ctl{position:fixed;z-index:20;border:1px solid #e3d3bd;background:rgba(255,252,246,.92);color:#7a4a3a;
-    border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(120,80,40,.15);font-family:inherit}
-  #musicBtn{top:16px;right:16px;width:42px;height:42px;padding:0;font-size:17px;border-radius:50%}
-  #writeBtn{bottom:18px;right:16px}
+    border-radius:999px;padding:10px 16px;font-size:13.5px;cursor:pointer;box-shadow:0 4px 12px rgba(120,80,40,.15);font-family:inherit;
+    min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+  #musicBtn{top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:44px;height:44px;padding:0;font-size:17px;border-radius:50%}
+  #writeBtn{bottom:calc(14px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right))}
   #editor{position:fixed;inset:0;z-index:40;background:rgba(60,35,25,.45);display:flex;align-items:center;justify-content:center;padding:16px}
-  .panel{background:#fffdf8;border-radius:14px;max-width:430px;width:100%;padding:22px 20px;box-shadow:0 18px 44px rgba(60,30,10,.3);max-height:92vh;overflow:auto}
+  .panel{background:#fffdf8;border-radius:14px;max-width:430px;width:100%;padding:22px 20px;box-shadow:0 18px 44px rgba(60,30,10,.3);max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch}
   .panel h3{font-size:17px;color:#8e2f22;margin-bottom:14px;letter-spacing:1px}
   .panel label{display:block;font-size:12.5px;color:#8a7a68;margin:12px 0 5px;letter-spacing:1px}
-  .panel input,.panel textarea{width:100%;border:1px solid #e0d0b8;border-radius:8px;padding:9px 11px;font-size:14.5px;font-family:inherit;background:#fff;color:#3a3230}
+  .panel input,.panel textarea{width:100%;border:1px solid #e0d0b8;border-radius:8px;padding:11px;font-size:16px;font-family:inherit;background:#fff;color:#3a3230}
   .panel textarea{min-height:96px;resize:vertical;line-height:1.7}
   .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-  .btn{flex:1;border:none;border-radius:9px;padding:11px 8px;font-size:14px;cursor:pointer;font-family:inherit;min-width:120px}
+  .btn{flex:1;border:none;border-radius:9px;padding:12px 8px;font-size:14.5px;cursor:pointer;font-family:inherit;min-width:120px;min-height:44px}
   .btn.primary{background:#b71c1c;color:#fff}
   .btn.ghost{background:#f3e9d7;color:#7a4a3a}
   #linkOut{margin-top:12px;font-size:12px;word-break:break-all;background:#faf3e6;border:1px dashed #d8c39c;border-radius:8px;padding:9px;display:none}
   #copyTip{font-size:12px;color:#8e2f22;margin-top:7px;display:none}
-  .closeX{float:right;background:none;border:none;font-size:19px;color:#a08b74;cursor:pointer}
-  @media (max-width:520px){ .wax{width:76px;height:76px} .hint{font-size:12.5px} }
+  .closeX{float:right;background:none;border:none;font-size:19px;color:#a08b74;cursor:pointer;width:44px;height:44px;margin:-8px -8px 0 0}
+  @media (max-width:520px){ .wax{width:80px;height:80px} .hint{font-size:12.5px;margin-top:26px}
+    .holo.sparkle{background-size:71px 71px,97px 97px,127px 127px;opacity:.42} }
+  @media (orientation:landscape) and (max-height:520px){
+    .book{width:min(92vw,680px,112dvh)}
+    .envelope{width:min(62vw,520px,100dvh)}
+    .hint{margin-top:14px;font-size:12px}
+    #loading .seal{width:56px;height:56px} #loading .t1{margin-top:12px;font-size:16px}
+    .panel{max-height:94dvh}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #bookWrap{animation:none}
+    .holo.breathe::before{animation:none;opacity:0}
+    .holo.sparkle{animation:none}
+    .twinkles i{animation:none;opacity:.6}
+    .wax{animation:none}
+    #envScene .cam{animation:none}
+  }
 </style>
 </head>
 <body>
@@ -329,8 +349,10 @@ applyLetter();
 
 /* 飘雪 */
 const cv=$("snow"),ctx=cv.getContext("2d");let flakes=[];
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function sizeSnow(){cv.width=innerWidth;cv.height=innerHeight;
-  flakes=Array.from({length:Math.min(80,innerWidth/6)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*2.4,s:.35+Math.random()*.8,ph:Math.random()*6.28}));}
+  const n=REDUCED?0:(innerWidth<520?Math.min(50,innerWidth/7):Math.min(80,innerWidth/6));
+  flakes=Array.from({length:n},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*2.4,s:.35+Math.random()*.8,ph:Math.random()*6.28}));}
 sizeSnow();addEventListener("resize",sizeSnow);
 (function snowLoop(t){ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle="rgba(190,170,150,.55)";
   for(const f of flakes){f.y+=f.s;f.x+=Math.sin(t/1400+f.ph)*.3;if(f.y>cv.height+4){f.y=-4;f.x=Math.random()*cv.width}
@@ -350,7 +372,7 @@ setTimeout(()=>{if(stage==="loading")toEnvelope();},1200);
 
 let opened=false;
 $("wax").addEventListener("click",()=>{
-  if(opened)return;opened=true;startMusic();
+  if(opened)return;opened=true;startMusic();enableGyro();
   $("wax").classList.add("crack");
   setTimeout(()=>$("envelope").classList.add("open"),260);
   setTimeout(()=>$("envClip").classList.add("risen"),1250);
@@ -359,12 +381,14 @@ $("wax").addEventListener("click",()=>{
 });
 
 const book=$("book");
-/* 倾斜状态（rAF 平滑） */
+/* 倾斜状态（rAF 平滑；触摸与陀螺仪取最近活跃者） */
 let tRX=0,tRY=0,cRX=0,cRY=0,velX=0,velY=0,drag=null,flippingUntil=0;
-function setHolo(px,py,tiltMag){
-  book.style.setProperty("--mx",(px*100)+"%");
-  book.style.setProperty("--my",(py*100)+"%");
-  book.style.setProperty("--holo",(0.2+Math.min(.42,tiltMag*.036)).toFixed(2));
+let holoPX=.5,holoPY=.38,lastTouchAt=0,gyroOn=false,gRX=0,gRY=0;
+function setHolo(px,py){holoPX=px;holoPY=py;} /* 仅存目标，rAF 中统一写样式 */
+function applyHolo(){
+  book.style.setProperty("--mx",(holoPX*100)+"%");
+  book.style.setProperty("--my",(holoPY*100)+"%");
+  book.style.setProperty("--holo",(0.2+Math.min(.42,(Math.abs(cRY)+Math.abs(cRX))*.036)).toFixed(2));
   book.style.setProperty("--shx",(-cRY*1.4)+"px");
 }
 (function tiltLoop(){
@@ -373,39 +397,64 @@ function setHolo(px,py,tiltMag){
     tRY*=.92;tRX*=.92;
     if(Math.abs(tRY)<.02&&Math.abs(tRX)<.02){tRY=0;tRX=0;}
   }
+  /* 陀螺仪：手指 1.5 秒未动且未拖动时接管 */
+  if(gyroOn&&!drag&&(stage==="cover"||stage==="open")&&performance.now()-lastTouchAt>1500){
+    tRY=gRY;tRX=gRX;velX=velY=0;
+    holoPX=.5+gRY/28;holoPY=.38-gRX/30;
+  }
   cRY+=(tRY-cRY)*.14;cRX+=(tRX-cRX)*.14;
   if((stage==="cover"||stage==="open")&&performance.now()>flippingUntil){
     book.classList.add("tilting");
     const base=stage==="cover"?"translateX(-25%) ":"";
     book.style.transform=base+`rotateY(${cRY.toFixed(2)}deg) rotateX(${cRX.toFixed(2)}deg)`;
+    applyHolo();
   }
   requestAnimationFrame(tiltLoop);
 })();
-/* 封面阶段：指针倾斜跟随 */
-$("cardScene").addEventListener("pointermove",e=>{
-  if(stage!=="cover")return;
+/* 陀螺仪（iOS 需手势后请求权限，拒绝静默降级） */
+function enableGyro(){
+  if(gyroOn||typeof DeviceOrientationEvent==="undefined")return;
+  const start=()=>{gyroOn=true;addEventListener("deviceorientation",e=>{
+    if(e.gamma===null||e.beta===null)return;
+    const land=innerWidth>innerHeight;
+    const gy=land?Math.max(-16,Math.min(16,e.beta*.55)):Math.max(-16,Math.min(16,e.gamma*.55));
+    const gx=land?Math.max(-11,Math.min(11,-e.gamma*.4)):Math.max(-11,Math.min(11,(e.beta-42)*.4));
+    gRY+=(gy-gRY)*.12;gRX+=(gx-gRX)*.12;
+  });};
+  if(typeof DeviceOrientationEvent.requestPermission==="function"){
+    DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")start();}).catch(()=>{});
+  }else start();
+}
+/* 封面阶段：触摸/指针倾斜跟随（滑动不滚屏） */
+function coverTilt(e){
   const r=book.getBoundingClientRect();
   const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
   tRY=Math.max(-14,Math.min(14,(px-.5)*28));
   tRX=Math.max(-10,Math.min(10,(.5-py)*20));
   velX=velY=0;
-  setHolo(Math.max(0,Math.min(1,px)),Math.max(0,Math.min(1,py)),Math.abs(tRY)+Math.abs(tRX));
+  setHolo(Math.max(0,Math.min(1,px)),Math.max(0,Math.min(1,py)));
+}
+$("cardScene").addEventListener("pointermove",e=>{
+  lastTouchAt=performance.now();
+  if(stage!=="cover")return;
+  coverTilt(e);
 });
-$("cardScene").addEventListener("pointerleave",()=>{if(stage==="cover"){tRX=0;tRY=0;setHolo(.5,.38,0);}});
+$("cardScene").addEventListener("touchmove",e=>{e.preventDefault();},{passive:false});
+$("cardScene").addEventListener("pointerleave",()=>{if(stage==="cover"){tRX=0;tRY=0;setHolo(.5,.38);}});
 
 let flipped=false,downAt=null;
-book.addEventListener("pointerdown",e=>{downAt={x:e.clientX,y:e.clientY,t:Date.now()};
+book.addEventListener("pointerdown",e=>{lastTouchAt=performance.now();downAt={x:e.clientX,y:e.clientY,t:Date.now()};
   if(stage!=="open")return;
   drag={x:e.clientX,y:e.clientY,rx:tRX,ry:tRY,lx:e.clientX,ly:e.clientY,lt:performance.now()};
   velX=velY=0;book.classList.add("dragging");book.setPointerCapture(e.pointerId);});
-book.addEventListener("pointermove",e=>{if(!drag)return;
+book.addEventListener("pointermove",e=>{lastTouchAt=performance.now();if(!drag)return;
   const now=performance.now(),dt=Math.max(1,now-drag.lt);
   velY=(e.clientX-drag.lx)/dt*2.2;velX=-(e.clientY-drag.ly)/dt*2.2;
   drag.lx=e.clientX;drag.ly=e.clientY;drag.lt=now;
   tRY=Math.max(-22,Math.min(22,drag.ry+(e.clientX-drag.x)*.13));
   tRX=Math.max(-15,Math.min(15,drag.rx-(e.clientY-drag.y)*.11));
   const r=book.getBoundingClientRect();
-  setHolo(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),Math.abs(tRY)+Math.abs(tRX));});
+  setHolo(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)));});
 function endDrag(e){
   const wasTap=downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<8&&Date.now()-downAt.t<400;
   downAt=null;
@@ -438,7 +487,7 @@ $("previewBtn").onclick=()=>{
   $("editor").classList.add("hidden");
   opened=false;flipped=false;stage="loading";
   $("envelope").classList.remove("open");$("envScene").classList.remove("sink");$("envClip").classList.remove("risen");
-  const b=$("book");b.classList.remove("opened");b.style.transform="";tRX=tRY=cRX=cRY=velX=velY=0;setHolo(.5,.38,0);
+  const b=$("book");b.classList.remove("opened");b.style.transform="";tRX=tRY=cRX=cRY=velX=velY=0;setHolo(.5,.38);
   $("wax").classList.remove("crack");
   $("cardHint").textContent="点一下贺卡，翻开看看";
   $("loading").classList.remove("fadeout");show("loading");
@@ -452,10 +501,10 @@ if(st){document.body.classList.add("noanim");
   else if(st==="envelope"){show("envScene");stage="envelope";}
   else if(st==="envopen"){show("envScene");stage="envelope";opened=true;$("wax").classList.add("crack");$("envelope").classList.add("open");$("envClip").classList.add("risen");}
   else if(st==="cover"){show("cardScene");stage="cover";$("musicBtn").classList.remove("hidden");
-    if(qs.get("tilt")){document.body.classList.remove("noanim");tRY=12;tRX=-6;cRY=12;cRX=-6;setHolo(.72,.3,18);
-      book.style.transform="translateX(-25%) rotateY(12deg) rotateX(-6deg)";}}
+    if(qs.get("tilt")){document.body.classList.remove("noanim");tRY=12;tRX=-6;cRY=12;cRX=-6;setHolo(.72,.3);
+      book.style.transform="translateX(-25%) rotateY(12deg) rotateX(-6deg)";applyHolo();}}
   else if(st==="open"){show("cardScene");stage="open";flipped=true;book.classList.add("opened");$("cardHint").textContent="拖动贺卡可以转动它";$("musicBtn").classList.remove("hidden");
-    document.body.classList.remove("noanim");setHolo(.6,.35,10);}
+    document.body.classList.remove("noanim");setHolo(.6,.35);}
   else if(st==="editor"){show("envScene");stage="envelope";$("inTo").value=letter.to;$("inMsg").value=letter.msg;$("inFrom").value=letter.from;$("editor").classList.remove("hidden");}
 }
 </script>
